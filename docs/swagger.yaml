@@ -1,0 +1,115 @@
+basePath: /api/v1/
+definitions:
+  models.LoginBody:
+    properties:
+      password:
+        type: string
+      username:
+        type: string
+    required:
+    - password
+    - username
+    type: object
+  models.Result:
+    properties:
+      code:
+        type: integer
+      data:
+        type: object
+      message:
+        type: string
+    type: object
+info:
+  contact: {}
+  description: 应用基本能接口说明
+  title: app接口
+  version: 0.0.1
+paths:
+  /users:
+    get:
+      description: list users that current user can handle
+      parameters:
+      - description: query users which id > marker,default to 0
+        in: query
+        name: marker
+        type: string
+      - description: max users in one query ,default to 10
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Result'
+      security:
+      - ApiKeyAuth: []
+      summary: list users that current user can handle
+      tags:
+      - 用户
+  /users/{id}:
+    get:
+      description: get user by id
+      parameters:
+      - description: user's id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Result'
+      security:
+      - ApiKeyAuth: []
+      summary: get user by id
+      tags:
+      - 用户
+  /users/login:
+    post:
+      consumes:
+      - application/json
+      description: login to get access token
+      parameters:
+      - description: login request body
+        in: body
+        name: login
+        required: true
+        schema:
+          $ref: '#/definitions/models.LoginBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Result'
+      summary: login to get access token
+      tags:
+      - 用户
+  /users/logout:
+    delete:
+      description: logout to force token expired
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Result'
+      security:
+      - ApiKeyAuth: []
+      summary: logout to force token expired
+      tags:
+      - 用户
+securityDefinitions:
+  ApiKeyAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

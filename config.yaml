@@ -1,0 +1,30 @@
+AppName: skeleton
+AppDebug: true
+
+Db:
+  Type: sqlite3
+  Url: ./data/app.db
+  MaxOpenConnections: 0
+  MaxIdleConnections: 2
+
+Http:
+  Address: "0.0.0.0"
+  Port: 8080
+
+Token:
+  JwtSecretKey: secret-key
+  JwtSignKey: sign-key
+  ExpiredMinutes: 60
+
+
+Logging:
+  AccessLog: ./logs/access.log
+  Level: INFO
+  OutputPath: ./logs/app.log
+  MaxSize: 100
+  MaxBackups: 4
+  MaxAge: 2
+
+Debug:
+  PrettyResponse: true
+  ShowSql: true
