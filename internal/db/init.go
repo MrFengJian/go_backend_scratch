@@ -1,10 +1,10 @@
 package db
 
 import (
-	"backend_scratch/app/db/dto"
-	"backend_scratch/app/logging"
 	"backend_scratch/config"
-	"backend_scratch/global/vars"
+	"backend_scratch/internal/db/dto"
+	"backend_scratch/internal/vars"
+	"backend_scratch/pkg/logging"
 	"backend_scratch/pkg/tools"
 	"github.com/jinzhu/gorm"
 	_ "github.com/jinzhu/gorm/dialects/mysql"

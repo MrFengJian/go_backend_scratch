@@ -1,10 +1,10 @@
 package auth
 
 import (
-	"backend_scratch/app/logging"
-	"backend_scratch/app/token"
-	"backend_scratch/global/errs"
-	"backend_scratch/global/models/response"
+	"backend_scratch/internal/errs"
+	"backend_scratch/internal/models/response"
+	"backend_scratch/pkg/logging"
+	"backend_scratch/pkg/token"
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"
 	"net/http"

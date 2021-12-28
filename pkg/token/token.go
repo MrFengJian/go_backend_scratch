@@ -1,12 +1,12 @@
 package token
 
 import (
-	"backend_scratch/app/db"
-	"backend_scratch/app/db/dto"
-	"backend_scratch/app/logging"
 	"backend_scratch/config"
-	"backend_scratch/global/constants"
-	"backend_scratch/global/errs"
+	"backend_scratch/internal/constants"
+	"backend_scratch/internal/db"
+	"backend_scratch/internal/db/dto"
+	"backend_scratch/internal/errs"
+	"backend_scratch/pkg/logging"
 	"github.com/dgrijalva/jwt-go"
 	"github.com/gin-gonic/gin"
 	"github.com/pkg/errors"

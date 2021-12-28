@@ -1,7 +1,7 @@
 package app_exit
 
 import (
-	"backend_scratch/app/logging"
+	"backend_scratch/pkg/logging"
 	"os"
 	"os/signal"
 	"syscall"

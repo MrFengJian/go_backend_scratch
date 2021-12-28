@@ -1,9 +1,9 @@
 package main
 
 import (
+	"backend_scratch/cmd/app"
+	"backend_scratch/cmd/migrate"
 	"github.com/spf13/cobra"
-	"skeleton/cmd/app"
-	"skeleton/cmd/migrate"
 )
 
 var mainCmd = &cobra.Command{

@@ -1,13 +1,13 @@
 package routers
 
 import (
-	users_api "backend_scratch/app/api/users"
-	"backend_scratch/app/middleware/auth"
-	"backend_scratch/app/middleware/err_handle"
-	"backend_scratch/app/middleware/header"
 	"backend_scratch/config"
 	"backend_scratch/docs"
-	"backend_scratch/global/vars"
+	users_api "backend_scratch/internal/api/users"
+	"backend_scratch/internal/vars"
+	"backend_scratch/pkg/middleware/auth"
+	"backend_scratch/pkg/middleware/err_handle"
+	"backend_scratch/pkg/middleware/header"
 	"fmt"
 	"github.com/gin-contrib/pprof"
 	"github.com/gin-gonic/gin"

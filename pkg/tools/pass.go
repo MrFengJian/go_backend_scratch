@@ -1,7 +1,7 @@
 package tools
 
 import (
-	"backend_scratch/app/logging"
+	"backend_scratch/pkg/logging"
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
@@ -12,7 +12,7 @@ import (
 	"time"
 )
 
-//生成随机字符串
+// GenerateRandomString 生成随机字符串
 func GenerateRandomString(l int) string {
 	str := "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
 	temp := []byte(str)

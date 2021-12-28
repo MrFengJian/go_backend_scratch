@@ -1,8 +1,8 @@
 package logging
 
 import (
-	"backend_scratch/app/hooks/log_entry"
 	"backend_scratch/config"
+	"backend_scratch/internal/hooks/log_entry"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
 	"gopkg.in/natefinch/lumberjack.v2"
@@ -38,6 +38,7 @@ func initLogger() {
 	}
 	// RFC3339     = "2006-01-02T15:04:05Z07:00"
 	encoderConfig.EncodeTime = zapcore.RFC3339TimeEncoder
+	encoderConfig.FunctionKey = "func"
 	encoder := zapcore.NewJSONEncoder(encoderConfig) // 日志编码
 
 	cores := make([]zapcore.Core, 0)
@@ -66,4 +67,24 @@ func initLogger() {
 	tee := zapcore.NewTee(cores...)
 	Logger = zap.New(tee, zap.AddCaller(), zap.Hooks(log_entry.NewLogEntry))
 	SugarLogger = Logger.Sugar()
+}
+
+func Debug(s string, field ...zap.Field) {
+	Logger.Debug(s, field...)
+}
+
+func Info(msg string, field ...zap.Field) {
+	Logger.Info(msg, field...)
+}
+
+func Warnf(template string, args ...interface{}) {
+	SugarLogger.Warnf(template, args...)
+}
+
+func Errorf(template string, args ...interface{}) {
+	SugarLogger.Errorf(template, args...)
+}
+
+func Fatalf(template string, args ...interface{}) {
+	SugarLogger.Fatalf(template, args...)
 }

@@ -1,8 +1,8 @@
 package snow_flake
 
 import (
-	"backend_scratch/global/constants"
-	"backend_scratch/global/errs"
+	"backend_scratch/internal/constants"
+	"backend_scratch/internal/errs"
 	"errors"
 	"sync"
 	"time"

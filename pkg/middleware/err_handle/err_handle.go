@@ -1,8 +1,8 @@
 package err_handle
 
 import (
-	"backend_scratch/app/logging"
-	"backend_scratch/global/models/response"
+	"backend_scratch/internal/models/response"
+	"backend_scratch/pkg/logging"
 	"github.com/gin-gonic/gin"
 	"net/http"
 )
@@ -10,7 +10,7 @@ import (
 func ErrorHandle(c *gin.Context) {
 	defer func() {
 		if err := recover(); err != nil {
-			logging.SugarLogger.Errorf("unexpected err breaks api %v", err)
+			logging.Errorf("unexpected err breaks api %v", err)
 			response.ErrorResponse(c, http.StatusInternalServerError, 9999, "unexpected error")
 		}
 	}()

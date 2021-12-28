@@ -1,7 +1,7 @@
 package config
 
 import (
-	"backend_scratch/global/vars"
+	"backend_scratch/internal/vars"
 	"fmt"
 	"github.com/fsnotify/fsnotify"
 	"github.com/spf13/viper"

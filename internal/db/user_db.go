@@ -1,8 +1,8 @@
 package db
 
 import (
-	"backend_scratch/app/db/dto"
-	"backend_scratch/app/logging"
+	"backend_scratch/internal/db/dto"
+	"backend_scratch/pkg/logging"
 	"github.com/jinzhu/gorm"
 	"go.uber.org/zap"
 )

@@ -1,6 +1,8 @@
 package response
 
-import "backend_scratch/app/db/dto"
+import (
+	"backend_scratch/internal/db/dto"
+)
 
 type LoginResponse struct {
 	UserId   int64    `json:"user_id"`

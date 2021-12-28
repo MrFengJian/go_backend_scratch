@@ -1,14 +1,14 @@
 package users
 
 import (
-	"backend_scratch/app/db"
-	"backend_scratch/app/db/dto"
-	"backend_scratch/app/logging"
-	"backend_scratch/app/token"
-	"backend_scratch/global/constants"
-	"backend_scratch/global/errs"
-	"backend_scratch/global/models/request"
-	"backend_scratch/global/models/response"
+	"backend_scratch/internal/constants"
+	"backend_scratch/internal/db"
+	"backend_scratch/internal/db/dto"
+	"backend_scratch/internal/errs"
+	"backend_scratch/internal/models/request"
+	"backend_scratch/internal/models/response"
+	"backend_scratch/pkg/logging"
+	"backend_scratch/pkg/token"
 	"backend_scratch/pkg/tools"
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"

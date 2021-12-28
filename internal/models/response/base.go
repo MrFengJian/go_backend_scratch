@@ -2,7 +2,7 @@ package response
 
 import (
 	"backend_scratch/config"
-	"backend_scratch/global/vars"
+	"backend_scratch/internal/vars"
 	"github.com/gin-gonic/gin"
 	"net/http"
 )
