@@ -8,8 +8,8 @@ import (
 	"backend_scratch/internal/models/request"
 	"backend_scratch/internal/models/response"
 	"backend_scratch/pkg/logging"
+	"backend_scratch/pkg/pass"
 	"backend_scratch/pkg/token"
-	"backend_scratch/pkg/tools"
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"
 )
@@ -41,7 +41,7 @@ func Login(c *gin.Context) {
 		response.OkError(c, errs.UserNotFoundCode, errs.UserNotFound)
 		return
 	}
-	if !tools.CompareHashPassword(params.Password, user.Password) {
+	if !pass.CompareHashPassword(params.Password, user.Password) {
 		logging.Logger.Debug("password not matched")
 		response.OkError(c, errs.PassNotMatchCode, errs.PassNotMatch)
 		return

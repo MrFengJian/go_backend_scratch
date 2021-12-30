@@ -1,4 +1,4 @@
-package tools
+package pass
 
 import (
 	"backend_scratch/pkg/logging"

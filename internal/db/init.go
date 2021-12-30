@@ -5,7 +5,7 @@ import (
 	"backend_scratch/internal/db/dto"
 	"backend_scratch/internal/vars"
 	"backend_scratch/pkg/logging"
-	"backend_scratch/pkg/tools"
+	"backend_scratch/pkg/pass"
 	"github.com/jinzhu/gorm"
 	_ "github.com/jinzhu/gorm/dialects/mysql"
 	_ "github.com/jinzhu/gorm/dialects/postgres"
@@ -80,7 +80,7 @@ func initialDb() {
 
 		user := &dto.User{
 			Username: "admin",
-			Password: tools.GenerateHashPassword("admin"),
+			Password: pass.GenerateHashPassword("admin"),
 		}
 		if err = tx.Create(user).Error; err != nil {
 			logging.SugarLogger.Errorf("failed to create default admin [%v]", err)
