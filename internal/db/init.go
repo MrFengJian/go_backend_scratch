@@ -6,17 +6,21 @@ import (
 	"backend_scratch/internal/vars"
 	"backend_scratch/pkg/logging"
 	"backend_scratch/pkg/pass"
-	"github.com/jinzhu/gorm"
-	_ "github.com/jinzhu/gorm/dialects/mysql"
-	_ "github.com/jinzhu/gorm/dialects/postgres"
-	_ "github.com/jinzhu/gorm/dialects/sqlite"
+	"github.com/pkg/errors"
 	"go.uber.org/zap"
+	"gorm.io/driver/mysql"
+	_ "gorm.io/driver/mysql"
+	"gorm.io/driver/postgres"
+	_ "gorm.io/driver/postgres"
+	"gorm.io/driver/sqlite"
+	_ "gorm.io/driver/sqlite"
+	"gorm.io/gorm"
 	"os"
 	"path/filepath"
 	"sync"
 )
 
-var conn *gorm.DB
+var db *gorm.DB
 var once sync.Once
 
 func init() {
@@ -24,32 +28,60 @@ func init() {
 		appConfig := config.GetAppConfig()
 		dbType := appConfig.Db.Type
 		dbUrl := appConfig.Db.Url
-		if dbType == "sqlite3" || dbType == "sqlite" {
-			fullPath := filepath.Join(vars.BasePath, dbUrl)
-			if err := os.MkdirAll(filepath.Dir(fullPath), 0755); err != nil {
-				logging.Logger.Fatal("failed to prepare sqlite db dir ", zap.Error(err))
-			}
-		}
+		var dialector gorm.Dialector
 		var err error
-		conn, err = gorm.Open(dbType, dbUrl)
+		switch dbType {
+		case "sqlite3", "sqlite":
+			fullPath := filepath.Join(vars.BasePath, dbUrl)
+			if err = os.MkdirAll(filepath.Dir(fullPath), 0755); err != nil {
+				logging.Fatal("failed to prepare sqlite db dir ", zap.Error(err))
+				panic(err)
+			}
+			dialector = sqlite.Open(dbUrl)
+			break
+		case "mysql":
+			dialector = mysql.Open(dbUrl)
+		case "postgres":
+			dialector = postgres.Open(dbUrl)
+		default:
+			panic(errors.New("unsupported db type:" + dbType))
+		}
+
+		db, err = gorm.Open(dialector, &gorm.Config{
+			PrepareStmt: true,
+		})
 		if err != nil {
-			logging.Logger.Fatal("failed to open db connection", zap.Error(err))
-			return
+			logging.Fatal("failed to open db connection", zap.Error(err))
+			panic(err)
 		}
 		// 显示SQL语句
 		if appConfig.Debug.ShowSql {
-			conn = conn.Debug()
+			db = db.Debug()
 		}
 		if dbType == "mysql" {
-			conn.Set("gorm:table_options", "ENGINE=InnoDB CHARSET=utf8mb4")
+			db.Set("gorm:table_options", "ENGINE=InnoDB CHARSET=utf8mb4")
 		}
-		if appConfig.Db.MaxOpenConnections != 0 {
-			conn.DB().SetMaxOpenConns(appConfig.Db.MaxOpenConnections)
+		sqlDB, err := db.DB()
+		if err != nil {
+			logging.Fatal("failed to open db db", zap.Error(err))
+			panic(err)
 		}
-		if appConfig.Db.MaxIdleConnections != 0 {
-			conn.DB().SetMaxIdleConns(appConfig.Db.MaxIdleConnections)
+
+		// 设置连接池 用于设置最大打开的连接数，默认值为0表示不限制.设置最大的连接数，可以避免并发太高导致连接mysql出现too many connections的错误。
+		sqlDB.SetMaxOpenConns(appConfig.Db.MaxOpenConnections)
+		// 设置最大连接数 用于设置闲置的连接数.设置闲置的连接数则当开启的一个连接使用完成后可以放在池里等候下一次使用。
+		sqlDB.SetMaxIdleConns(appConfig.Db.MaxIdleConnections)
+		// 设置最大连接超时
+		sqlDB.SetMaxIdleConns(appConfig.Db.ConnMaxLifeTime)
+
+		// 使用插件
+		if appConfig.Trace.Sql {
+			if err = db.Use(&TracePlugin{}); err != nil {
+				logging.Fatal("failed to use trace plugin", zap.Error(err))
+				panic(err)
+			}
 		}
-		if err := conn.AutoMigrate(&dto.Version{}, &dto.User{}).Error; err != nil {
+		if err = db.AutoMigrate(&dto.Version{}, &dto.User{}); err != nil {
 			panic(err)
 		}
 		initialDb()
@@ -58,20 +90,20 @@ func init() {
 
 func initialDb() {
 	version := dto.Version{}
-	if err := conn.First(&version).Error; err != nil {
-		if !gorm.IsRecordNotFoundError(err) {
+	if err := db.First(&version).Error; err != nil {
+		if err != gorm.ErrRecordNotFound {
 			panic(err)
 		}
 	}
 	if version.Version == 0 {
-		tx := conn.Begin()
+		tx := db.Begin()
 		var err error
 		defer func() {
 			if err1 := recover(); err1 != nil {
-				logging.SugarLogger.Errorf("unexpected error breaks db initial [%v]", err)
+				logging.Errorf("unexpected error breaks db initial [%v]", err)
 				tx.Rollback()
 			} else if err != nil {
-				logging.SugarLogger.Errorf("error breaks db initial [%v]", err)
+				logging.Errorf("error breaks db initial [%v]", err)
 				tx.Rollback()
 			} else {
 				tx.Commit()
@@ -83,17 +115,33 @@ func initialDb() {
 			Password: pass.GenerateHashPassword("admin"),
 		}
 		if err = tx.Create(user).Error; err != nil {
-			logging.SugarLogger.Errorf("failed to create default admin [%v]", err)
+			logging.Errorf("failed to create default admin [%v]", err)
 			return
 		}
 		version.Version = 1
 		if err = tx.Create(&version).Error; err != nil {
-			logging.SugarLogger.Errorf("failed to update version [%v]", err)
+			logging.Errorf("failed to update version [%v]", err)
 			return
 		}
 	}
 }
 
 func GetDbHandler() *gorm.DB {
-	return conn
+	return db
+}
+
+func Close() error {
+	if db == nil {
+		return nil
+	}
+	conn, err := db.DB()
+	if err != nil {
+		logging.Error("failed to get db conn", zap.Error(err))
+		return err
+	}
+	if err = conn.Close(); err != nil {
+		logging.Fatal("failed to close db conn", zap.Error(err))
+		return err
+	}
+	return nil
 }

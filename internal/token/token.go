@@ -2,13 +2,12 @@ package token
 
 import (
 	"backend_scratch/config"
-	"backend_scratch/internal/constants"
+	"backend_scratch/internal/core"
 	"backend_scratch/internal/db"
 	"backend_scratch/internal/db/dto"
 	"backend_scratch/internal/errs"
 	"backend_scratch/pkg/logging"
 	"github.com/dgrijalva/jwt-go"
-	"github.com/gin-gonic/gin"
 	"github.com/pkg/errors"
 	"go.uber.org/zap"
 	"time"
@@ -19,37 +18,36 @@ type customClaims struct {
 	UserId int64 `json:"user_id"`
 }
 
-func IsTokenEffective(c *gin.Context, token string) bool {
+func IsTokenEffective(c core.Context, token string) (*dto.User, bool) {
 	claims, err := parseToken(token)
 	if err != nil {
-		return false
+		return nil, false
 	}
-	user, err := db.GetUserById(claims.UserId)
+	user, err := db.GetUserById(c, claims.UserId)
 	if err != nil {
 		logging.Logger.Error("failed to check user holds this token", zap.Error(err))
-		return false
+		return nil, false
 	}
 	if user == nil {
 		logging.Logger.Error("user is deleted while check token")
-		return false
+		return nil, false
 	}
-	c.Set(constants.CurrentUserKey, user)
-	return true
+	return user, true
 }
 
 func GenerateToken(user *dto.User) (string, error) {
 	now := time.Now()
 	claims := &customClaims{
 		StandardClaims: jwt.StandardClaims{
-			Issuer:    config.GetAppConfig().Token.JwtIssuerKey,
-			ExpiresAt: now.Add(time.Minute * time.Duration(config.GetAppConfig().Token.ExpiredMinutes)).Unix(),
+			Issuer:    config.GetAppConfig().Auth.JwtIssuerKey,
+			ExpiresAt: now.Add(time.Minute * time.Duration(config.GetAppConfig().Auth.ExpiredMinutes)).Unix(),
 			IssuedAt:  now.Unix(),
 		},
 		UserId: user.Id,
 	}
 	token := jwt.New(jwt.SigningMethodHS256)
 	token.Claims = claims
-	tokenString, err := token.SignedString([]byte(config.GetAppConfig().Token.JwtSignKey))
+	tokenString, err := token.SignedString([]byte(config.GetAppConfig().Auth.JwtSignKey))
 	if err != nil {
 		logging.SugarLogger.Errorf("failed to generate token %v", err)
 		return "", errors.Wrap(err, errs.FailedToGenerateToken)
@@ -61,11 +59,11 @@ func parseToken(tokenString string) (*customClaims, error) {
 	claims := &customClaims{}
 	token, err := jwt.ParseWithClaims(tokenString, claims, func(token *jwt.Token) (signKey interface{}, err error) {
 		//验证iss发布者
-		checkIss := token.Claims.(*customClaims).VerifyIssuer(config.GetAppConfig().Token.JwtIssuerKey, false)
+		checkIss := token.Claims.(*customClaims).VerifyIssuer(config.GetAppConfig().Auth.JwtIssuerKey, false)
 		if !checkIss {
 			return token, errs.IssuerNotMatchError
 		}
-		return []byte(config.GetAppConfig().Token.JwtSignKey), nil
+		return []byte(config.GetAppConfig().Auth.JwtSignKey), nil
 	})
 	if token == nil {
 		return nil, errs.InvalidTokenError

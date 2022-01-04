@@ -2,7 +2,7 @@ package dto
 
 import (
 	"backend_scratch/pkg/snow_flake"
-	"backend_scratch/pkg/time_utils"
+	"backend_scratch/pkg/timeutil"
 	"github.com/jinzhu/gorm"
 	"time"
 )
@@ -15,16 +15,16 @@ type Base struct {
 	DeletedAt *time.Time `sql:"index"`
 }
 
-func (b *Base) BeforeCreate(scope *gorm.Scope) error {
+func (b *Base) BeforeCreate(tx *gorm.DB) error {
 	if b.Id == 0 {
 		//scope.SetColumn("Id", common.GenerateId())
 		b.Id = snow_flake.GenerateId()
 	}
 	if b.CreatedAt.IsZero() {
-		b.CreatedAt = time_utils.GetUtcNow()
+		b.CreatedAt = timeutil.GetUtcNow()
 	}
 	if b.UpdatedAt.IsZero() {
-		b.UpdatedAt = time_utils.GetUtcNow()
+		b.UpdatedAt = timeutil.GetUtcNow()
 	}
 	return nil
 }

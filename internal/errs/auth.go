@@ -9,6 +9,9 @@ const (
 	FailedToGenerateSnowFlakeId     = "failed to generate id by snowflake"
 	FailedToGenerateToken           = "failed to generate token by jwt"
 	InvalidAuthorizationHeaderError = "invalid Authorization header in request"
+
+	NoUserToAuthenticate = "no user to check permission"
+	InValidContextUser   = "invalid context user"
 )
 
 var (

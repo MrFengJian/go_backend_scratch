@@ -1,0 +1,61 @@
+package users
+
+import (
+	"backend_scratch/internal/code"
+	"backend_scratch/internal/core"
+	"backend_scratch/internal/db"
+	"backend_scratch/pkg/logging"
+	"github.com/pkg/errors"
+	"go.uber.org/zap"
+	"net/http"
+)
+
+type idPathParams struct {
+	Id int64 `uri:"id" binding:"required"`
+}
+
+// GetUser godoc
+// @Summary get user by id
+// @Description get user by id
+// @Tags    用户
+// @Param   id    path    int64   true        "user's id"
+// @Produce json
+// @Success 200 {object} models.Result
+// @Router /users/{id} [get]
+// @Security ApiKeyAuth
+func GetUser() core.HandlerFunc {
+	return func(c core.Context) {
+		params := idPathParams{}
+		if err := c.ShouldBindURI(&params); err != nil {
+			logging.Errorf("invalid id params", err)
+			c.AbortWithError(
+				core.Error(
+					http.StatusBadRequest,
+					code.AdminLoginError,
+					code.Text(code.AdminLoginError)).WithError(errors.New("id param is not found")),
+			)
+			return
+		}
+		user, err := db.GetUserById(c, params.Id)
+		if err != nil {
+			logging.Error("failed to get user by id", zap.Error(err))
+			c.AbortWithError(
+				core.Error(
+					http.StatusBadRequest,
+					code.AdminLoginError,
+					code.Text(code.AdminLoginError)).WithError(err),
+			)
+			return
+		}
+		if user == nil {
+			c.AbortWithError(
+				core.Error(
+					http.StatusBadRequest,
+					code.AdminLoginError,
+					code.Text(code.AdminLoginError)).WithError(errors.New("user is not found")),
+			)
+			return
+		}
+		c.Payload(user)
+	}
+}

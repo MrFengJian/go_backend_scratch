@@ -6,6 +6,7 @@ import (
 	"github.com/fsnotify/fsnotify"
 	"github.com/spf13/viper"
 	"log"
+	"path/filepath"
 	"sync"
 )
 
@@ -25,7 +26,7 @@ func loadConfig() {
 
 	conf := viper.New()
 	fmt.Println(vars.BasePath)
-	conf.AddConfigPath(vars.BasePath)
+	conf.AddConfigPath(filepath.Join(vars.BasePath, "config"))
 	conf.SetConfigName("config")
 	conf.SetConfigType("yaml")
 
@@ -60,43 +61,52 @@ func GetAppConfig() *appConf {
 }
 
 type appConf struct {
-	AppName  string
-	AppDebug bool
-	Http     Http
-	Logging  Logging
-	Debug    Debug
-	Token    Token
-	Db       Db
-}
-
-type Db struct {
-	Type               string
-	Url                string
-	MaxOpenConnections int
-	MaxIdleConnections int
-}
-
-type Token struct {
-	JwtIssuerKey   string
-	JwtSignKey     string
-	ExpiredMinutes int
-}
-
-type Http struct {
-	Address string
-	Port    int
-}
-
-type Logging struct {
-	Level      string
-	OutputPath string
-	MaxBackups int
-	MaxSize    int
-	MaxAge     int
-	AccessLog  string
-}
-
-type Debug struct {
-	PrettyResponse bool
-	ShowSql        bool
+	AppName              string
+	AppDebug             bool
+	MaxRequestsPerSecond int
+	Http                 struct {
+		Address string
+		Port    int
+	}
+	Trace struct {
+		Request bool
+		Sql     bool
+	}
+	Prometheus bool
+	Logging    struct {
+		Level      string
+		OutputPath string
+		MaxBackups int
+		MaxSize    int
+		MaxAge     int
+		AccessLog  string
+	}
+	Debug struct {
+		PrettyResponse bool
+		ShowSql        bool
+	}
+	Cache struct {
+		Type string
+		TTL  int
+	}
+	Auth struct {
+		JwtIssuerKey   string
+		JwtSignKey     string
+		ExpiredMinutes int
+		ModelPath      string
+	}
+	Db struct {
+		Type               string
+		Url                string
+		MaxOpenConnections int
+		MaxIdleConnections int
+		ConnMaxLifeTime    int
+	}
+	Mail struct {
+		Host string
+		Port int
+		User string
+		Pass string
+		To   string
+	}
 }

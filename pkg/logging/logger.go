@@ -2,7 +2,7 @@ package logging
 
 import (
 	"backend_scratch/config"
-	"backend_scratch/internal/hooks/log_entry"
+	"backend_scratch/pkg/logging/log_entry"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
 	"gopkg.in/natefinch/lumberjack.v2"
@@ -81,10 +81,22 @@ func Warnf(template string, args ...interface{}) {
 	SugarLogger.Warnf(template, args...)
 }
 
+func Error(s string, field ...zap.Field) {
+	Logger.Error(s, field...)
+}
+
 func Errorf(template string, args ...interface{}) {
 	SugarLogger.Errorf(template, args...)
 }
 
+func Fatal(s string, field ...zap.Field) {
+	Logger.Fatal(s, field...)
+}
+
 func Fatalf(template string, args ...interface{}) {
 	SugarLogger.Fatalf(template, args...)
+}
+
+func Infof(template string, args ...interface{}) {
+	SugarLogger.Infof(template, args...)
 }

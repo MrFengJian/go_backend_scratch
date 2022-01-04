@@ -1,21 +1,37 @@
-AppName: skeleton
+AppName: backend-scratch
 AppDebug: true
+MaxRequestsPerSecond: 1000
+
+Trace:
+  Request: true
+  Sql: true
+
+Debug:
+  PrettyResponse: true
+  ShowSql: true
+
+Prometheus: true
 
 Db:
   Type: sqlite3
   Url: ./data/app.db
   MaxOpenConnections: 0
   MaxIdleConnections: 2
+  ConnMaxLifeTime: 60
 
 Http:
   Address: "0.0.0.0"
   Port: 8080
 
-Token:
+Cache:
+  Type: memory
+  TTL: 60
+
+Auth:
   JwtSecretKey: secret-key
   JwtSignKey: sign-key
   ExpiredMinutes: 60
-
+  ModelPath: config/rbac_model.conf
 
 Logging:
   AccessLog: ./logs/access.log
@@ -24,7 +40,3 @@ Logging:
   MaxSize: 100
   MaxBackups: 4
   MaxAge: 2
-
-Debug:
-  PrettyResponse: true
-  ShowSql: true
