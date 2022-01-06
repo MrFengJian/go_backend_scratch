@@ -1,18 +1,17 @@
 {
     "swagger": "2.0",
     "info": {
-        "description": "应用基本能接口说明",
-        "title": "app接口",
+        "description": "example api for backend.",
+        "title": "backend scratch base on gin",
         "contact": {},
-        "version": "0.0.1"
+        "version": "0.0.5"
     },
-    "basePath": "/api/v1/",
     "paths": {
         "/users": {
             "get": {
                 "security": [
                     {
-                        "ApiKeyAuth": []
+                        "Bearer": []
                     }
                 ],
                 "description": "list users that current user can handle",
@@ -41,7 +40,35 @@
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/models.Result"
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/users.userResponse"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/users/info": {
+            "get": {
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ],
+                "description": "get current user info",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "用户"
+                ],
+                "summary": "get current user info",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/users.userInfoResponse"
                         }
                     }
                 }
@@ -67,7 +94,7 @@
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/models.LoginBody"
+                            "$ref": "#/definitions/users.loginRequest"
                         }
                     }
                 ],
@@ -75,7 +102,7 @@
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/models.Result"
+                            "$ref": "#/definitions/users.loginResponse"
                         }
                     }
                 }
@@ -85,7 +112,7 @@
             "delete": {
                 "security": [
                     {
-                        "ApiKeyAuth": []
+                        "Bearer": []
                     }
                 ],
                 "description": "logout to force token expired",
@@ -100,7 +127,7 @@
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/models.Result"
+                            "$ref": "#/definitions/code.Response"
                         }
                     }
                 }
@@ -110,7 +137,7 @@
             "get": {
                 "security": [
                     {
-                        "ApiKeyAuth": []
+                        "Bearer": []
                     }
                 ],
                 "description": "get user by id",
@@ -134,7 +161,7 @@
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/models.Result"
+                            "$ref": "#/definitions/users.userResponse"
                         }
                     }
                 }
@@ -142,12 +169,29 @@
         }
     },
     "definitions": {
-        "models.LoginBody": {
+        "code.Response": {
             "type": "object",
-            "required": [
-                "password",
-                "username"
-            ],
+            "properties": {
+                "code": {
+                    "description": "业务码",
+                    "type": "integer"
+                },
+                "data": {
+                    "description": "响应数据",
+                    "type": "object"
+                },
+                "message": {
+                    "description": "描述信息",
+                    "type": "string"
+                },
+                "success": {
+                    "description": "成功标记",
+                    "type": "boolean"
+                }
+            }
+        },
+        "users.loginRequest": {
+            "type": "object",
             "properties": {
                 "password": {
                     "type": "string"
@@ -157,23 +201,60 @@
                 }
             }
         },
-        "models.Result": {
+        "users.loginResponse": {
             "type": "object",
             "properties": {
-                "code": {
+                "created_at": {
+                    "type": "string"
+                },
+                "token": {
+                    "type": "string"
+                },
+                "user_id": {
                     "type": "integer"
                 },
-                "data": {
-                    "type": "object"
+                "username": {
+                    "type": "string"
+                }
+            }
+        },
+        "users.userInfoResponse": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
                 },
-                "message": {
+                "roles": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "user_id": {
+                    "type": "integer"
+                },
+                "username": {
+                    "type": "string"
+                }
+            }
+        },
+        "users.userResponse": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "username": {
                     "type": "string"
                 }
             }
         }
     },
     "securityDefinitions": {
-        "ApiKeyAuth": {
+        "Bearer": {
             "type": "apiKey",
             "name": "Authorization",
             "in": "header"

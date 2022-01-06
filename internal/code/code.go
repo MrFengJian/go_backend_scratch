@@ -9,14 +9,14 @@ import (
 type Response struct {
 	Code    int         `json:"code"`              // 业务码
 	Message string      `json:"message,omitempty"` // 描述信息
-	Success bool        `json:"success"`
-	Data    interface{} `json:"data,omitempty"`
+	Success bool        `json:"success"`           // 成功标记
+	Data    interface{} `json:"data,omitempty"`    // 响应数据
 }
 
 type PagedResponse struct {
-	Data   interface{} `json:"data,omitempty"`
-	Total  int64       `json:"total"`
-	Marker string      `json:"marker"`
+	Data   interface{} `json:"data,omitempty"` // list数据
+	Total  int64       `json:"total"`          // 总数
+	Marker int64       `json:"marker"`         // 下一页起始位置
 }
 
 const (

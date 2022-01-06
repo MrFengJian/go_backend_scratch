@@ -4,7 +4,6 @@ import (
 	"backend_scratch/internal/code"
 	"backend_scratch/internal/core"
 	"backend_scratch/pkg/logging"
-	"backend_scratch/pkg/timeutil"
 	"github.com/pkg/errors"
 	"net/http"
 )
@@ -23,7 +22,7 @@ type userInfoResponse struct {
 // @Produce json
 // @Success 200 {object} userInfoResponse
 // @Router /users/info [get]
-// @Security ApiKeyAuth
+// @Security Bearer
 func CurrentUserInfo() core.HandlerFunc {
 	return func(c core.Context) {
 		currentUser := c.CurrentUser()
@@ -38,10 +37,9 @@ func CurrentUserInfo() core.HandlerFunc {
 			return
 		}
 		res := userInfoResponse{
-			Id:        currentUser.Id,
-			Username:  currentUser.Username,
-			Roles:     []string{"admin"},
-			CreatedAt: currentUser.CreatedAt.Format(timeutil.CSTLayout),
+			Id:       currentUser.Id,
+			Username: currentUser.Username,
+			Roles:    []string{"admin"},
 		}
 		// 包含菜单权限，操作权限等等
 		c.Payload(res)

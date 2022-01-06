@@ -24,9 +24,9 @@ type userResponse struct {
 // @Param   marker    query    string   false        "query users which id > marker,default to 0"
 // @Param   limit     query    int     false        "max users in one query ,default to 10"
 // @Produce json
-// @Success 200 {object} models.Result
+// @Success 200 {object} []userResponse
 // @Router /users [get]
-// @Security ApiKeyAuth
+// @Security Bearer
 func ListUsers() core.HandlerFunc {
 	return func(c core.Context) {
 		params := request.PageQuery{}
@@ -64,7 +64,7 @@ func ListUsers() core.HandlerFunc {
 		}
 		c.Payload(&code.PagedResponse{
 			Marker: params.Marker,
-			Data:   users,
+			Data:   res,
 			Total:  total,
 		})
 	}

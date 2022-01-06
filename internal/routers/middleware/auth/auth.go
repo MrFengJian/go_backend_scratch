@@ -4,8 +4,7 @@ import (
 	"backend_scratch/internal/code"
 	"backend_scratch/internal/constants"
 	"backend_scratch/internal/core"
-	"backend_scratch/internal/db/dto"
-	"backend_scratch/internal/errs"
+	"backend_scratch/internal/models/proposal"
 	"backend_scratch/internal/token"
 	"backend_scratch/pkg/logging"
 	"github.com/pkg/errors"
@@ -14,10 +13,10 @@ import (
 	"strings"
 )
 
-func CheckAuth(c core.Context) (*dto.User, core.BusinessError) {
+func CheckAuth(c core.Context) (*proposal.CurrentUser, core.BusinessError) {
 	tokenHeader := c.GetHeader(constants.HeaderSignToken)
 	if tokenHeader == "" {
-		logging.Error(errs.FailedBindAuthorizationHeader, zap.Error(errors.New("no authorization token")))
+		logging.Error("no token in request", zap.Error(errors.New("no authorization token")))
 		return nil, core.Error(
 			http.StatusUnauthorized,
 			code.AuthorizationError,
@@ -28,7 +27,17 @@ func CheckAuth(c core.Context) (*dto.User, core.BusinessError) {
 		//
 		user, tokenIsEffective := token.IsTokenEffective(c, parts[1])
 		if tokenIsEffective {
-			return user, nil
+			var roles []string
+			if user.Username == "admin" {
+				roles = append(roles, "admin")
+			} else {
+				roles = append(roles, "user")
+			}
+			return &proposal.CurrentUser{
+				Id:       user.Id,
+				Username: user.Username,
+				Roles:    roles,
+			}, nil
 		} else {
 			return nil, core.Error(
 				http.StatusUnauthorized,
@@ -36,7 +45,7 @@ func CheckAuth(c core.Context) (*dto.User, core.BusinessError) {
 				code.Text(code.AuthorizationError)).WithError(errors.New("token expired"))
 		}
 	} else {
-		logging.Error(errs.FailedBindAuthorizationHeader, zap.Error(errors.New("invalid authorization token")))
+		logging.Error("invalid token in request", zap.Error(errors.New("invalid authorization token")))
 		return nil, core.Error(
 			http.StatusUnauthorized,
 			code.AuthorizationError,

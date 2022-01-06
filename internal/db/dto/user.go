@@ -33,7 +33,6 @@ type User struct {
 	Base
 	Username string `gorm:"varchar(64);index" json:"username"`
 	Password string `json:"-"`
-	Role     string `json:"role"`
 }
 
 type Version struct {

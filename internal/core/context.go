@@ -1,7 +1,7 @@
 package core
 
 import (
-	"backend_scratch/internal/db/dto"
+	"backend_scratch/internal/models/proposal"
 	"backend_scratch/internal/trace"
 	"bytes"
 	stdctx "context"
@@ -106,8 +106,8 @@ type Context interface {
 	SetHeader(key, value string)
 
 	// CurrentUser 当前用户信息
-	CurrentUser() *dto.User
-	setCurrentUser(user *dto.User)
+	CurrentUser() *proposal.CurrentUser
+	setCurrentUser(user *proposal.CurrentUser)
 
 	// Alias 设置路由别名 for metrics path
 	Alias() string
@@ -263,16 +263,16 @@ func (c *context) SetHeader(key, value string) {
 	c.ctx.Header(key, value)
 }
 
-func (c *context) CurrentUser() *dto.User {
+func (c *context) CurrentUser() *proposal.CurrentUser {
 	val, ok := c.ctx.Get(_CurrentUser)
 	if !ok {
 		return nil
 	}
 
-	return val.(*dto.User)
+	return val.(*proposal.CurrentUser)
 }
 
-func (c *context) setCurrentUser(currentUser *dto.User) {
+func (c *context) setCurrentUser(currentUser *proposal.CurrentUser) {
 	c.ctx.Set(_CurrentUser, currentUser)
 }
 

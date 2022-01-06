@@ -20,7 +20,7 @@ func GetUser(c core.Context, username string) (*dto.User, error) {
 	return user, nil
 }
 
-func ListUsers(c core.Context, marker string, limit int) (users []*dto.User, total int64, err error) {
+func ListUsers(c core.Context, marker int64, limit int) (users []*dto.User, total int64, err error) {
 	users = make([]*dto.User, 0)
 	if err = db.WithContext(c.RequestContext()).Where("id>?", marker).Order("created_at DESC").
 		Limit(limit).Find(&users).Error; err != nil {

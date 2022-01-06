@@ -110,14 +110,21 @@ func initialDb() {
 			}
 		}()
 
-		user := &dto.User{
-			Username: "admin",
-			Password: pass.GenerateHashPassword("admin"),
+		users := []dto.User{
+			{
+				Username: "admin",
+				Password: pass.GenerateHashPassword("admin"),
+			},
+			{
+				Username: "user",
+				Password: pass.GenerateHashPassword("user"),
+			},
 		}
-		if err = tx.Create(user).Error; err != nil {
-			logging.Errorf("failed to create default admin [%v]", err)
+		if err = tx.Create(users).Error; err != nil {
+			logging.Errorf("failed to create default users [%v]", err)
 			return
 		}
+
 		version.Version = 1
 		if err = tx.Create(&version).Error; err != nil {
 			logging.Errorf("failed to update version [%v]", err)

@@ -1,29 +1,64 @@
-basePath: /api/v1/
 definitions:
-  models.LoginBody:
+  code.Response:
+    properties:
+      code:
+        description: 业务码
+        type: integer
+      data:
+        description: 响应数据
+        type: object
+      message:
+        description: 描述信息
+        type: string
+      success:
+        description: 成功标记
+        type: boolean
+    type: object
+  users.loginRequest:
     properties:
       password:
         type: string
       username:
         type: string
-    required:
-    - password
-    - username
     type: object
-  models.Result:
+  users.loginResponse:
     properties:
-      code:
+      created_at:
+        type: string
+      token:
+        type: string
+      user_id:
         type: integer
-      data:
-        type: object
-      message:
+      username:
+        type: string
+    type: object
+  users.userInfoResponse:
+    properties:
+      created_at:
+        type: string
+      roles:
+        items:
+          type: string
+        type: array
+      user_id:
+        type: integer
+      username:
+        type: string
+    type: object
+  users.userResponse:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: integer
+      username:
         type: string
     type: object
 info:
   contact: {}
-  description: 应用基本能接口说明
-  title: app接口
-  version: 0.0.1
+  description: example api for backend.
+  title: backend scratch base on gin
+  version: 0.0.5
 paths:
   /users:
     get:
@@ -43,9 +78,11 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/models.Result'
+            items:
+              $ref: '#/definitions/users.userResponse'
+            type: array
       security:
-      - ApiKeyAuth: []
+      - Bearer: []
       summary: list users that current user can handle
       tags:
       - 用户
@@ -64,10 +101,25 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/models.Result'
+            $ref: '#/definitions/users.userResponse'
       security:
-      - ApiKeyAuth: []
+      - Bearer: []
       summary: get user by id
+      tags:
+      - 用户
+  /users/info:
+    get:
+      description: get current user info
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/users.userInfoResponse'
+      security:
+      - Bearer: []
+      summary: get current user info
       tags:
       - 用户
   /users/login:
@@ -81,14 +133,14 @@ paths:
         name: login
         required: true
         schema:
-          $ref: '#/definitions/models.LoginBody'
+          $ref: '#/definitions/users.loginRequest'
       produces:
       - application/json
       responses:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/models.Result'
+            $ref: '#/definitions/users.loginResponse'
       summary: login to get access token
       tags:
       - 用户
@@ -101,14 +153,14 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/models.Result'
+            $ref: '#/definitions/code.Response'
       security:
-      - ApiKeyAuth: []
+      - Bearer: []
       summary: logout to force token expired
       tags:
       - 用户
 securityDefinitions:
-  ApiKeyAuth:
+  Bearer:
     in: header
     name: Authorization
     type: apiKey

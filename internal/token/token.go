@@ -5,7 +5,6 @@ import (
 	"backend_scratch/internal/core"
 	"backend_scratch/internal/db"
 	"backend_scratch/internal/db/dto"
-	"backend_scratch/internal/errs"
 	"backend_scratch/pkg/logging"
 	"github.com/dgrijalva/jwt-go"
 	"github.com/pkg/errors"
@@ -50,7 +49,7 @@ func GenerateToken(user *dto.User) (string, error) {
 	tokenString, err := token.SignedString([]byte(config.GetAppConfig().Auth.JwtSignKey))
 	if err != nil {
 		logging.SugarLogger.Errorf("failed to generate token %v", err)
-		return "", errors.Wrap(err, errs.FailedToGenerateToken)
+		return "", errors.Wrap(err, "failed to generate token")
 	}
 	return tokenString, nil
 }
@@ -61,34 +60,34 @@ func parseToken(tokenString string) (*customClaims, error) {
 		//验证iss发布者
 		checkIss := token.Claims.(*customClaims).VerifyIssuer(config.GetAppConfig().Auth.JwtIssuerKey, false)
 		if !checkIss {
-			return token, errs.IssuerNotMatchError
+			return token, errors.New("invalid token issuer")
 		}
 		return []byte(config.GetAppConfig().Auth.JwtSignKey), nil
 	})
 	if token == nil {
-		return nil, errs.InvalidTokenError
+		return nil, errors.New("invalid token")
 	}
 	if err != nil {
 		if ve, ok := err.(*jwt.ValidationError); ok {
 			if ve.Errors&jwt.ValidationErrorMalformed != 0 {
-				return nil, errs.MalformedTokenError
+				return nil, errors.New("token is malformed")
 			} else if ve.Errors&jwt.ValidationErrorNotValidYet != 0 {
-				return nil, errs.NotValidYetTokenError
+				return nil, errors.New("token is not valid yet")
 			} else if ve.Errors&jwt.ValidationErrorExpired != 0 {
 				// 如果 TokenExpired ,只是过期（格式都正确），我们认为他是有效的，接下可以允许刷新操作
-				return nil, errs.TokenExpiredError
+				return nil, errors.New("token is expired")
 			} else {
-				logging.SugarLogger.Errorf("failed to check token:[%v]", err)
-				return nil, errs.InvalidTokenError
+				logging.Errorf("failed to check token:[%v]", err)
+				return nil, errors.New("invalid token")
 			}
 		} else {
-			logging.SugarLogger.Errorf("unknown error break token parse:[%v]", err)
-			return nil, errs.InvalidTokenError
+			logging.Errorf("unknown error break token parse:[%v]", err)
+			return nil, errors.New("invalid token")
 		}
 	}
 	if token.Valid {
 		return claims, nil
 	} else {
-		return nil, errs.InvalidTokenError
+		return nil, errors.New("invalid token")
 	}
 }

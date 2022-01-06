@@ -9,9 +9,9 @@ import (
 // @Description logout to force token expired
 // @Tags    用户
 // @Produce json
-// @Success 200 {object} models.Result
+// @Success 200 {object} code.Response
 // @Router /users/logout [delete]
-// @Security ApiKeyAuth
+// @Security Bearer
 func Logout() core.HandlerFunc {
 	return func(c core.Context) {
 		// TODO: 清理缓存等信息

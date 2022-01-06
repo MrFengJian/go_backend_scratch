@@ -2,7 +2,6 @@ package snow_flake
 
 import (
 	"backend_scratch/internal/constants"
-	"backend_scratch/internal/errs"
 	"errors"
 	"sync"
 	"time"
@@ -42,7 +41,7 @@ func (s *snowFlake) generateId() (int64, error) {
 		s.index++
 		if s.index > 0xfff {
 			s.index = 0xfff
-			return -1, errors.New(errs.FailedToGenerateSnowFlakeId)
+			return -1, errors.New("failed to generate id")
 		}
 	} else {
 		s.index = 0

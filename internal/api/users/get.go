@@ -5,6 +5,7 @@ import (
 	"backend_scratch/internal/core"
 	"backend_scratch/internal/db"
 	"backend_scratch/pkg/logging"
+	"backend_scratch/pkg/timeutil"
 	"github.com/pkg/errors"
 	"go.uber.org/zap"
 	"net/http"
@@ -20,9 +21,9 @@ type idPathParams struct {
 // @Tags    用户
 // @Param   id    path    int64   true        "user's id"
 // @Produce json
-// @Success 200 {object} models.Result
+// @Success 200 {object} userResponse
 // @Router /users/{id} [get]
-// @Security ApiKeyAuth
+// @Security Bearer
 func GetUser() core.HandlerFunc {
 	return func(c core.Context) {
 		params := idPathParams{}
@@ -56,6 +57,10 @@ func GetUser() core.HandlerFunc {
 			)
 			return
 		}
-		c.Payload(user)
+		c.Payload(userResponse{
+			Id:        user.Id,
+			Username:  user.Username,
+			CreatedAt: user.CreatedAt.Format(timeutil.CSTLayout),
+		})
 	}
 }

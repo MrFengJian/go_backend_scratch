@@ -4,7 +4,6 @@ import (
 	"backend_scratch/config"
 	"backend_scratch/internal/code"
 	"backend_scratch/internal/constants"
-	"backend_scratch/internal/db/dto"
 	"backend_scratch/internal/models/proposal"
 	"backend_scratch/internal/trace"
 	"backend_scratch/internal/vars"
@@ -121,7 +120,7 @@ func AliasForRecordMetrics(path string) HandlerFunc {
 }
 
 // WrapAuthHandler 用来处理 Auth 的入口
-func WrapAuthHandler(handler func(Context) (currentUser *dto.User, err BusinessError)) HandlerFunc {
+func WrapAuthHandler(handler func(Context) (currentUser *proposal.CurrentUser, err BusinessError)) HandlerFunc {
 	return func(ctx Context) {
 		currentUser, err := handler(ctx)
 		if err != nil {
@@ -285,9 +284,7 @@ func New(logger *zap.Logger, options ...Option) (Mux, error) {
 	}
 
 	if !opt.disableSwagger {
-		if !appConfig.AppDebug {
-			mux.engine.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler)) // register swagger
-		}
+		mux.engine.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler)) // register swagger
 	}
 
 	if !opt.disablePrometheus {

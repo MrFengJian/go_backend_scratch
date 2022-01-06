@@ -24,7 +24,11 @@ func init() {
 	docs.SwaggerInfo.Description = "example api for backend."
 	docs.SwaggerInfo.Version = "1.0"
 	appConfig := config.GetAppConfig()
-	docs.SwaggerInfo.Host = fmt.Sprintf("%s:%d", appConfig.Http.Address,
+	host := appConfig.Http.Address
+	if host == "0.0.0.0" {
+		host = "127.0.0.1"
+	}
+	docs.SwaggerInfo.Host = fmt.Sprintf("%s:%d", host,
 		appConfig.Http.Port)
 	docs.SwaggerInfo.BasePath = "/api/v1"
 	docs.SwaggerInfo.Schemes = []string{"http"}
@@ -50,6 +54,9 @@ func NewHTTPServer(logger *zap.Logger) (*Server, error) {
 	appConfig := config.GetAppConfig()
 	if !appConfig.Prometheus {
 		opts = append(opts, core.WithDisablePrometheus())
+	}
+	if !appConfig.AppDebug {
+		opts = append(opts, core.WithDisableSwagger())
 	}
 	mux, err := core.New(logger, opts...)
 

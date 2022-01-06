@@ -28,7 +28,7 @@ var doc = `{
             "get": {
                 "security": [
                     {
-                        "ApiKeyAuth": []
+                        "Bearer": []
                     }
                 ],
                 "description": "list users that current user can handle",
@@ -57,7 +57,35 @@ var doc = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/models.Result"
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/users.userResponse"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/users/info": {
+            "get": {
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ],
+                "description": "get current user info",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "用户"
+                ],
+                "summary": "get current user info",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/users.userInfoResponse"
                         }
                     }
                 }
@@ -83,7 +111,7 @@ var doc = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/models.LoginBody"
+                            "$ref": "#/definitions/users.loginRequest"
                         }
                     }
                 ],
@@ -91,7 +119,7 @@ var doc = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/models.Result"
+                            "$ref": "#/definitions/users.loginResponse"
                         }
                     }
                 }
@@ -101,7 +129,7 @@ var doc = `{
             "delete": {
                 "security": [
                     {
-                        "ApiKeyAuth": []
+                        "Bearer": []
                     }
                 ],
                 "description": "logout to force token expired",
@@ -116,7 +144,7 @@ var doc = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/models.Result"
+                            "$ref": "#/definitions/code.Response"
                         }
                     }
                 }
@@ -126,7 +154,7 @@ var doc = `{
             "get": {
                 "security": [
                     {
-                        "ApiKeyAuth": []
+                        "Bearer": []
                     }
                 ],
                 "description": "get user by id",
@@ -150,7 +178,7 @@ var doc = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/models.Result"
+                            "$ref": "#/definitions/users.userResponse"
                         }
                     }
                 }
@@ -158,12 +186,29 @@ var doc = `{
         }
     },
     "definitions": {
-        "models.LoginBody": {
+        "code.Response": {
             "type": "object",
-            "required": [
-                "password",
-                "username"
-            ],
+            "properties": {
+                "code": {
+                    "description": "业务码",
+                    "type": "integer"
+                },
+                "data": {
+                    "description": "响应数据",
+                    "type": "object"
+                },
+                "message": {
+                    "description": "描述信息",
+                    "type": "string"
+                },
+                "success": {
+                    "description": "成功标记",
+                    "type": "boolean"
+                }
+            }
+        },
+        "users.loginRequest": {
+            "type": "object",
             "properties": {
                 "password": {
                     "type": "string"
@@ -173,23 +218,60 @@ var doc = `{
                 }
             }
         },
-        "models.Result": {
+        "users.loginResponse": {
             "type": "object",
             "properties": {
-                "code": {
+                "created_at": {
+                    "type": "string"
+                },
+                "token": {
+                    "type": "string"
+                },
+                "user_id": {
                     "type": "integer"
                 },
-                "data": {
-                    "type": "object"
+                "username": {
+                    "type": "string"
+                }
+            }
+        },
+        "users.userInfoResponse": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
                 },
-                "message": {
+                "roles": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "user_id": {
+                    "type": "integer"
+                },
+                "username": {
+                    "type": "string"
+                }
+            }
+        },
+        "users.userResponse": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "username": {
                     "type": "string"
                 }
             }
         }
     },
     "securityDefinitions": {
-        "ApiKeyAuth": {
+        "Bearer": {
             "type": "apiKey",
             "name": "Authorization",
             "in": "header"
@@ -208,12 +290,12 @@ type swaggerInfo struct {
 
 // SwaggerInfo holds exported Swagger Info so clients can modify it
 var SwaggerInfo = swaggerInfo{
-	Version:     "0.0.1",
+	Version:     "0.0.5",
 	Host:        "",
-	BasePath:    "/api/v1/",
+	BasePath:    "",
 	Schemes:     []string{},
-	Title:       "app接口",
-	Description: "应用基本能接口说明",
+	Title:       "backend scratch base on gin",
+	Description: "example api for backend.",
 }
 
 type s struct{}

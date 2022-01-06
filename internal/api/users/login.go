@@ -4,7 +4,6 @@ import (
 	"backend_scratch/internal/code"
 	"backend_scratch/internal/core"
 	"backend_scratch/internal/db"
-	"backend_scratch/internal/models/request"
 	"backend_scratch/internal/token"
 	"backend_scratch/pkg/logging"
 	"backend_scratch/pkg/pass"
@@ -13,6 +12,11 @@ import (
 	"go.uber.org/zap"
 	"net/http"
 )
+
+type loginRequest struct {
+	Username string `json:"username"`
+	Password string `json:"password"`
+}
 
 type loginResponse struct {
 	UserId    int64  `json:"user_id"`
@@ -27,12 +31,12 @@ type loginResponse struct {
 // @Tags    用户
 // @Accept  json
 // @Produce json
-// @Param   login     body    models.LoginBody     true        "login request body"
+// @Param   login     body    loginRequest     true        "login request body"
 // @Success 200 {object} loginResponse
 // @Router /users/login [post]
 func Login() core.HandlerFunc {
 	return func(c core.Context) {
-		params := &request.LoginBody{}
+		params := &loginRequest{}
 		if err := c.ShouldBindJSON(params); err != nil {
 			logging.Errorf("invalid login body [%v]", err)
 			c.AbortWithError(
