@@ -1,4 +1,4 @@
-package db
+package plugins
 
 import (
 	"backend_scratch/internal/core"

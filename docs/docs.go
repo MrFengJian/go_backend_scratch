@@ -24,6 +24,167 @@ var doc = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
+        "/roles": {
+            "get": {
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ],
+                "description": "角色列表",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "角色"
+                ],
+                "summary": "角色列表",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "query data by page,page number,default to 0",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "max data items in one query ,i.e. page size,default to 10",
+                        "name": "page_size",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/code.PagedResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/roles/:id/permissions": {
+            "put": {
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ],
+                "description": "添加角色接口权限",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "用户"
+                ],
+                "summary": "添加角色接口权限",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "role's id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "role permission request body",
+                        "name": "permissions",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/roles.permission"
+                            }
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/code.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/roles/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ],
+                "description": "角色详情",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "角色"
+                ],
+                "summary": "角色详情",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "role's id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/roles.roleDetailResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/routes": {
+            "get": {
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ],
+                "description": "查询所有已实现的API接口列表",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "API"
+                ],
+                "summary": "API接口列表",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "query data by page,page number,default to 0",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "max data items in one query ,i.e. page size,default to 10",
+                        "name": "page_size",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/code.PagedResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/users": {
             "get": {
                 "security": [
@@ -38,18 +199,18 @@ var doc = `{
                 "tags": [
                     "用户"
                 ],
-                "summary": "list users that current user can handle",
+                "summary": "用户列表",
                 "parameters": [
                     {
-                        "type": "string",
-                        "description": "query users which id \u003e marker,default to 0",
-                        "name": "marker",
+                        "type": "integer",
+                        "description": "query data by page,page number,default to 0",
+                        "name": "page",
                         "in": "query"
                     },
                     {
                         "type": "integer",
-                        "description": "max users in one query ,default to 10",
-                        "name": "limit",
+                        "description": "max data items in one query ,i.e. page size,default to 10",
+                        "name": "page_size",
                         "in": "query"
                     }
                 ],
@@ -57,10 +218,46 @@ var doc = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/users.userResponse"
-                            }
+                            "$ref": "#/definitions/code.PagedResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/users/admin_reset_pwd": {
+            "put": {
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ],
+                "description": "管理员重置任意用户密码",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "用户"
+                ],
+                "summary": "管理员重置任意用户密码",
+                "parameters": [
+                    {
+                        "description": "reset pass body",
+                        "name": "reset",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/users.adminResetPassRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/code.Response"
                         }
                     }
                 }
@@ -80,7 +277,7 @@ var doc = `{
                 "tags": [
                     "用户"
                 ],
-                "summary": "get current user info",
+                "summary": "当前用户信息",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -103,7 +300,7 @@ var doc = `{
                 "tags": [
                     "用户"
                 ],
-                "summary": "login to get access token",
+                "summary": "用户登录",
                 "parameters": [
                     {
                         "description": "login request body",
@@ -139,7 +336,46 @@ var doc = `{
                 "tags": [
                     "用户"
                 ],
-                "summary": "logout to force token expired",
+                "summary": "登出当前会话",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/code.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/users/reset_pwd": {
+            "put": {
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ],
+                "description": "用户重置自身密码",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "用户"
+                ],
+                "summary": "用户重置自身密码",
+                "parameters": [
+                    {
+                        "description": "reset pass body",
+                        "name": "reset",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/users.selfResetPassRequest"
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -186,6 +422,19 @@ var doc = `{
         }
     },
     "definitions": {
+        "code.PagedResponse": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "description": "list数据",
+                    "type": "object"
+                },
+                "total": {
+                    "description": "总数",
+                    "type": "integer"
+                }
+            }
+        },
         "code.Response": {
             "type": "object",
             "properties": {
@@ -207,8 +456,67 @@ var doc = `{
                 }
             }
         },
+        "roles.permission": {
+            "type": "object",
+            "required": [
+                "method",
+                "url"
+            ],
+            "properties": {
+                "method": {
+                    "description": "接口请求方法",
+                    "type": "string"
+                },
+                "url": {
+                    "description": "接口URL",
+                    "type": "string"
+                }
+            }
+        },
+        "roles.roleDetailResponse": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "permissions": {
+                    "description": "权限列表",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/roles.permission"
+                    }
+                }
+            }
+        },
+        "users.adminResetPassRequest": {
+            "type": "object",
+            "required": [
+                "password",
+                "user_id"
+            ],
+            "properties": {
+                "password": {
+                    "description": "用户的新密码",
+                    "type": "string"
+                },
+                "user_id": {
+                    "description": "用户ID",
+                    "type": "integer"
+                }
+            }
+        },
         "users.loginRequest": {
             "type": "object",
+            "required": [
+                "password",
+                "username"
+            ],
             "properties": {
                 "password": {
                     "type": "string"
@@ -231,6 +539,23 @@ var doc = `{
                     "type": "integer"
                 },
                 "username": {
+                    "type": "string"
+                }
+            }
+        },
+        "users.selfResetPassRequest": {
+            "type": "object",
+            "required": [
+                "new_password",
+                "password"
+            ],
+            "properties": {
+                "new_password": {
+                    "description": "新密码",
+                    "type": "string"
+                },
+                "password": {
+                    "description": "原密码",
                     "type": "string"
                 }
             }
@@ -264,6 +589,9 @@ var doc = `{
                 "id": {
                     "type": "integer"
                 },
+                "role": {
+                    "type": "string"
+                },
                 "username": {
                     "type": "string"
                 }
@@ -294,7 +622,7 @@ var SwaggerInfo = swaggerInfo{
 	Host:        "",
 	BasePath:    "",
 	Schemes:     []string{},
-	Title:       "backend scratch base on gin",
+	Title:       "backend scratch based on gin",
 	Description: "example api for backend.",
 }
 

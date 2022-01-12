@@ -27,16 +27,10 @@ func CheckAuth(c core.Context) (*proposal.CurrentUser, core.BusinessError) {
 		//
 		user, tokenIsEffective := token.IsTokenEffective(c, parts[1])
 		if tokenIsEffective {
-			var roles []string
-			if user.Username == "admin" {
-				roles = append(roles, "admin")
-			} else {
-				roles = append(roles, "user")
-			}
 			return &proposal.CurrentUser{
 				Id:       user.Id,
 				Username: user.Username,
-				Roles:    roles,
+				Roles:    []string{user.Role},
 			}, nil
 		} else {
 			return nil, core.Error(

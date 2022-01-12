@@ -15,8 +15,8 @@ type userInfoResponse struct {
 	CreatedAt string   `json:"created_at"`
 }
 
-// CurrentUserInfo godoc
-// @Summary get current user info
+// CurrentUserInfo
+// @Summary 当前用户信息
 // @Description get current user info
 // @Tags    用户
 // @Produce json
@@ -39,7 +39,7 @@ func CurrentUserInfo() core.HandlerFunc {
 		res := userInfoResponse{
 			Id:       currentUser.Id,
 			Username: currentUser.Username,
-			Roles:    []string{"admin"},
+			Roles:    currentUser.Roles,
 		}
 		// 包含菜单权限，操作权限等等
 		c.Payload(res)

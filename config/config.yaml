@@ -1,6 +1,7 @@
 AppName: backend-scratch
 AppDebug: true
 MaxRequestsPerSecond: 1000
+AppLang: zh-cn
 
 Trace:
   Request: true

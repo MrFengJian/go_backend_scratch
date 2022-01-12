@@ -1,7 +1,10 @@
 package routers
 
 import (
+	roles_api "backend_scratch/internal/api/roles"
+	"backend_scratch/internal/api/routes"
 	users_api "backend_scratch/internal/api/users"
+
 	"backend_scratch/internal/core"
 	"backend_scratch/internal/routers/middleware/auth"
 	"backend_scratch/internal/routers/middleware/permission"
@@ -15,8 +18,25 @@ func setUpApi(r *resource) {
 		{
 			users.DELETE("logout", users_api.Logout())
 			users.GET("", users_api.ListUsers())
-			users.GET("/info", users_api.CurrentUserInfo())
 			users.GET("/:id", users_api.GetUser())
+		}
+
+		// 不需要权限验证
+		usersWithoutPerm := v1.Group("users", core.WrapAuthHandler(auth.CheckAuth))
+		{
+			usersWithoutPerm.GET("/info", users_api.CurrentUserInfo())
+		}
+
+		roles := v1.Group("roles", core.WrapAuthHandler(auth.CheckAuth), permission.CheckPermission())
+		{
+			roles.GET("", roles_api.ListRoles())
+			roles.PUT("/:id/permissions", roles_api.AddRolePerm())
+			roles.GET("/:id", roles_api.GetRole())
+		}
+
+		routesApi := v1.Group("routes", core.WrapAuthHandler(auth.CheckAuth), permission.CheckPermission())
+		{
+			routesApi.GET("", routes.ListApis())
 		}
 
 		// 不需要登陆验证

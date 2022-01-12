@@ -4,6 +4,7 @@ import (
 	"backend_scratch/config"
 	"backend_scratch/docs"
 	"backend_scratch/internal/alert"
+	"backend_scratch/internal/api/routes"
 	"backend_scratch/internal/core"
 	"backend_scratch/internal/metrics"
 	"fmt"
@@ -67,6 +68,10 @@ func NewHTTPServer(logger *zap.Logger) (*Server, error) {
 	r.mux = mux
 
 	setUpApi(r)
+
+	// 注册路由到api查询服务
+	routes.RegisterRoutes(r.mux.Routes())
+
 	setupStatic(r)
 
 	s := new(Server)

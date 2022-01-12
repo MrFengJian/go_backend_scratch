@@ -22,4 +22,6 @@ var zhCNText = map[int]string{
 	GoVersionError:     "Go 版本不满足要求",
 	SocketConnectError: "Socket 未连接",
 	SocketSendError:    "Socket 消息发送失败",
+	AdminLoginError:    "用户登录异常",
+	UserInfoError:      "用户信息异常",
 }

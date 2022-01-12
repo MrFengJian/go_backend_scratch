@@ -1,4 +1,13 @@
 definitions:
+  code.PagedResponse:
+    properties:
+      data:
+        description: list数据
+        type: object
+      total:
+        description: 总数
+        type: integer
+    type: object
   code.Response:
     properties:
       code:
@@ -14,12 +23,53 @@ definitions:
         description: 成功标记
         type: boolean
     type: object
+  roles.permission:
+    properties:
+      method:
+        description: 接口请求方法
+        type: string
+      url:
+        description: 接口URL
+        type: string
+    required:
+    - method
+    - url
+    type: object
+  roles.roleDetailResponse:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: integer
+      name:
+        type: string
+      permissions:
+        description: 权限列表
+        items:
+          $ref: '#/definitions/roles.permission'
+        type: array
+    type: object
+  users.adminResetPassRequest:
+    properties:
+      password:
+        description: 用户的新密码
+        type: string
+      user_id:
+        description: 用户ID
+        type: integer
+    required:
+    - password
+    - user_id
+    type: object
   users.loginRequest:
     properties:
       password:
         type: string
       username:
         type: string
+    required:
+    - password
+    - username
     type: object
   users.loginResponse:
     properties:
@@ -31,6 +81,18 @@ definitions:
         type: integer
       username:
         type: string
+    type: object
+  users.selfResetPassRequest:
+    properties:
+      new_password:
+        description: 新密码
+        type: string
+      password:
+        description: 原密码
+        type: string
+    required:
+    - new_password
+    - password
     type: object
   users.userInfoResponse:
     properties:
@@ -51,26 +113,28 @@ definitions:
         type: string
       id:
         type: integer
+      role:
+        type: string
       username:
         type: string
     type: object
 info:
   contact: {}
   description: example api for backend.
-  title: backend scratch base on gin
+  title: backend scratch based on gin
   version: 0.0.5
 paths:
-  /users:
+  /roles:
     get:
-      description: list users that current user can handle
+      description: 角色列表
       parameters:
-      - description: query users which id > marker,default to 0
+      - description: query data by page,page number,default to 0
         in: query
-        name: marker
-        type: string
-      - description: max users in one query ,default to 10
+        name: page
+        type: integer
+      - description: max data items in one query ,i.e. page size,default to 10
         in: query
-        name: limit
+        name: page_size
         type: integer
       produces:
       - application/json
@@ -78,12 +142,110 @@ paths:
         "200":
           description: OK
           schema:
-            items:
-              $ref: '#/definitions/users.userResponse'
-            type: array
+            $ref: '#/definitions/code.PagedResponse'
       security:
       - Bearer: []
-      summary: list users that current user can handle
+      summary: 角色列表
+      tags:
+      - 角色
+  /roles/:id/permissions:
+    put:
+      consumes:
+      - application/json
+      description: 添加角色接口权限
+      parameters:
+      - description: role's id
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: role permission request body
+        in: body
+        name: permissions
+        required: true
+        schema:
+          items:
+            $ref: '#/definitions/roles.permission'
+          type: array
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/code.Response'
+      security:
+      - Bearer: []
+      summary: 添加角色接口权限
+      tags:
+      - 用户
+  /roles/{id}:
+    get:
+      description: 角色详情
+      parameters:
+      - description: role's id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/roles.roleDetailResponse'
+      security:
+      - Bearer: []
+      summary: 角色详情
+      tags:
+      - 角色
+  /routes:
+    get:
+      description: 查询所有已实现的API接口列表
+      parameters:
+      - description: query data by page,page number,default to 0
+        in: query
+        name: page
+        type: integer
+      - description: max data items in one query ,i.e. page size,default to 10
+        in: query
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/code.PagedResponse'
+      security:
+      - Bearer: []
+      summary: API接口列表
+      tags:
+      - API
+  /users:
+    get:
+      description: list users that current user can handle
+      parameters:
+      - description: query data by page,page number,default to 0
+        in: query
+        name: page
+        type: integer
+      - description: max data items in one query ,i.e. page size,default to 10
+        in: query
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/code.PagedResponse'
+      security:
+      - Bearer: []
+      summary: 用户列表
       tags:
       - 用户
   /users/{id}:
@@ -107,6 +269,30 @@ paths:
       summary: get user by id
       tags:
       - 用户
+  /users/admin_reset_pwd:
+    put:
+      consumes:
+      - application/json
+      description: 管理员重置任意用户密码
+      parameters:
+      - description: reset pass body
+        in: body
+        name: reset
+        required: true
+        schema:
+          $ref: '#/definitions/users.adminResetPassRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/code.Response'
+      security:
+      - Bearer: []
+      summary: 管理员重置任意用户密码
+      tags:
+      - 用户
   /users/info:
     get:
       description: get current user info
@@ -119,7 +305,7 @@ paths:
             $ref: '#/definitions/users.userInfoResponse'
       security:
       - Bearer: []
-      summary: get current user info
+      summary: 当前用户信息
       tags:
       - 用户
   /users/login:
@@ -141,7 +327,7 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/users.loginResponse'
-      summary: login to get access token
+      summary: 用户登录
       tags:
       - 用户
   /users/logout:
@@ -156,7 +342,31 @@ paths:
             $ref: '#/definitions/code.Response'
       security:
       - Bearer: []
-      summary: logout to force token expired
+      summary: 登出当前会话
+      tags:
+      - 用户
+  /users/reset_pwd:
+    put:
+      consumes:
+      - application/json
+      description: 用户重置自身密码
+      parameters:
+      - description: reset pass body
+        in: body
+        name: reset
+        required: true
+        schema:
+          $ref: '#/definitions/users.selfResetPassRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/code.Response'
+      security:
+      - Bearer: []
+      summary: 用户重置自身密码
       tags:
       - 用户
 securityDefinitions:

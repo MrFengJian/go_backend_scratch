@@ -215,6 +215,7 @@ type Mux interface {
 	http.Handler
 	Group(relativePath string, handlers ...HandlerFunc) RouterGroup
 	StaticFS(relativePath string, fs http.FileSystem)
+	Routes() (routes gin.RoutesInfo)
 }
 
 type mux struct {
@@ -223,6 +224,10 @@ type mux struct {
 
 func (m *mux) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 	m.engine.ServeHTTP(w, req)
+}
+
+func (m *mux) Routes() (routes gin.RoutesInfo) {
+	return m.engine.Routes()
 }
 
 func (m *mux) Group(relativePath string, handlers ...HandlerFunc) RouterGroup {
@@ -291,6 +296,7 @@ func New(logger *zap.Logger, options ...Option) (Mux, error) {
 		mux.engine.GET("/metrics", gin.WrapH(promhttp.Handler())) // register prometheus
 	}
 
+	// 跨域支持
 	if opt.enableCors {
 		mux.engine.Use(cors.New(cors.Options{
 			AllowedOrigins: []string{"*"},
@@ -319,6 +325,7 @@ func New(logger *zap.Logger, options ...Option) (Mux, error) {
 		ctx.Next()
 	})
 
+	// 统一包装响应
 	mux.engine.Use(func(ctx *gin.Context) {
 
 		if ctx.Writer.Status() == http.StatusNotFound {

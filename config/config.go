@@ -63,6 +63,7 @@ func GetAppConfig() *appConf {
 type appConf struct {
 	AppName              string
 	AppDebug             bool
+	AppLang              string
 	MaxRequestsPerSecond int
 	Http                 struct {
 		Address string

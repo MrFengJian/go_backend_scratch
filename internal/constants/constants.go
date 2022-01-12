@@ -15,3 +15,13 @@ const (
 	// EnUS 英文 - 美国
 	EnUS = "en-us"
 )
+
+const (
+	DefaultPassword = "password"
+	DefaultAdmin    = "admin"
+	DefaultUserRole = "user"
+
+	StateNormal   = 0
+	StateLocked   = 1
+	StateDisabled = 2
+)

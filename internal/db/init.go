@@ -2,7 +2,9 @@ package db
 
 import (
 	"backend_scratch/config"
+	"backend_scratch/internal/constants"
 	"backend_scratch/internal/db/dto"
+	"backend_scratch/internal/db/plugins"
 	"backend_scratch/internal/vars"
 	"backend_scratch/pkg/logging"
 	"backend_scratch/pkg/pass"
@@ -76,12 +78,12 @@ func init() {
 
 		// 使用插件
 		if appConfig.Trace.Sql {
-			if err = db.Use(&TracePlugin{}); err != nil {
+			if err = db.Use(&plugins.TracePlugin{}); err != nil {
 				logging.Fatal("failed to use trace plugin", zap.Error(err))
 				panic(err)
 			}
 		}
-		if err = db.AutoMigrate(&dto.Version{}, &dto.User{}); err != nil {
+		if err = db.AutoMigrate(&dto.Version{}, &dto.User{}, &dto.Role{}); err != nil {
 			panic(err)
 		}
 		initialDb()
@@ -112,16 +114,36 @@ func initialDb() {
 
 		users := []dto.User{
 			{
-				Username: "admin",
-				Password: pass.GenerateHashPassword("admin"),
+				Username: constants.DefaultAdmin,
+				Password: pass.GenerateHashPassword(constants.DefaultPassword),
+				State:    constants.StateNormal,
+				Role:     constants.DefaultAdmin,
 			},
 			{
-				Username: "user",
-				Password: pass.GenerateHashPassword("user"),
+				Username: constants.DefaultUserRole,
+				Password: pass.GenerateHashPassword(constants.DefaultPassword),
+				State:    constants.StateNormal,
+				Role:     constants.DefaultUserRole,
 			},
 		}
 		if err = tx.Create(users).Error; err != nil {
 			logging.Errorf("failed to create default users [%v]", err)
+			return
+		}
+
+		roles := []dto.Role{
+			{
+				Name:  constants.DefaultAdmin,
+				State: constants.StateNormal,
+			},
+			{
+				Name:  constants.DefaultUserRole,
+				State: constants.StateNormal,
+			},
+		}
+
+		if err = tx.Create(roles).Error; err != nil {
+			logging.Errorf("failed to create default roles [%v]", err)
 			return
 		}
 

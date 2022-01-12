@@ -4,8 +4,8 @@ import (
 	"backend_scratch/internal/core"
 )
 
-// Logout godoc
-// @Summary logout to force token expired
+// Logout
+// @Summary 登出当前会话
 // @Description logout to force token expired
 // @Tags    用户
 // @Produce json

@@ -5,6 +5,7 @@ import (
 	"backend_scratch/internal/core"
 	"backend_scratch/internal/db"
 	"backend_scratch/internal/token"
+	"backend_scratch/internal/validation"
 	"backend_scratch/pkg/logging"
 	"backend_scratch/pkg/pass"
 	"backend_scratch/pkg/timeutil"
@@ -14,8 +15,8 @@ import (
 )
 
 type loginRequest struct {
-	Username string `json:"username"`
-	Password string `json:"password"`
+	Username string `json:"username" binding:"required"`
+	Password string `json:"password" binding:"required"`
 }
 
 type loginResponse struct {
@@ -25,8 +26,8 @@ type loginResponse struct {
 	CreatedAt string `json:"created_at"`
 }
 
-// Login godoc
-// @Summary login to get access token
+// Login
+// @Summary 用户登录
 // @Description login to get access token
 // @Tags    用户
 // @Accept  json
@@ -43,7 +44,7 @@ func Login() core.HandlerFunc {
 				core.Error(
 					http.StatusBadRequest,
 					code.ParamBindError,
-					code.Text(code.ParamBindError)).WithError(err),
+					validation.Error(err)).WithError(err),
 			)
 			return
 		}

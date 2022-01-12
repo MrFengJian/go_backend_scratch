@@ -14,9 +14,8 @@ type Response struct {
 }
 
 type PagedResponse struct {
-	Data   interface{} `json:"data,omitempty"` // list数据
-	Total  int64       `json:"total"`          // 总数
-	Marker int64       `json:"marker"`         // 下一页起始位置
+	Data  interface{} `json:"data,omitempty"` // list数据
+	Total int64       `json:"total"`          // 总数
 }
 
 const (
@@ -44,6 +43,8 @@ const (
 
 	// AdminLoginError 用户接口异常
 	AdminLoginError = 10200
+	UserInfoError   = 10201
+	RoleInfoError   = 10203
 )
 
 func Text(code int) string {
