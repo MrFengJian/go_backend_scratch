@@ -1,6 +1,7 @@
 package code
 
 import (
+	"backend_scratch/config"
 	"backend_scratch/internal/constants"
 	_ "embed"
 )
@@ -53,7 +54,8 @@ const (
 )
 
 func Text(code int) string {
-	lang := constants.ZhCN
+
+	lang := config.GetAppConfig().AppLang
 
 	if lang == constants.ZhCN {
 		return zhCNText[code]
