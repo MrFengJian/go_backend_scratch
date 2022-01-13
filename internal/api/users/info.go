@@ -11,6 +11,7 @@ import (
 type userInfoResponse struct {
 	Id        int64    `json:"user_id"`
 	Username  string   `json:"username"`
+	Role      string   `json:"role"`
 	Roles     []string `json:"roles,omitempty"`
 	CreatedAt string   `json:"created_at"`
 }
@@ -39,6 +40,7 @@ func CurrentUserInfo() core.HandlerFunc {
 		res := userInfoResponse{
 			Id:       currentUser.Id,
 			Username: currentUser.Username,
+			Role:     currentUser.Role,
 			Roles:    currentUser.Roles,
 		}
 		// 包含菜单权限，操作权限等等

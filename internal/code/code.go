@@ -42,9 +42,14 @@ const (
 	SocketSendError    = 10121
 
 	// AdminLoginError 用户接口异常
-	AdminLoginError = 10200
-	UserInfoError   = 10201
-	RoleInfoError   = 10203
+	AdminLoginError   = 10200
+	UserInfoError     = 10201
+	RoleInfoError     = 10203
+	RoleDeleteError   = 10204
+	UserDeleteError   = 10205
+	UserResetPwdError = 10206
+	RoleCreateError   = 10207
+	UserCreateError   = 10208
 )
 
 func Text(code int) string {

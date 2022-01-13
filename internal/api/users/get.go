@@ -52,7 +52,7 @@ func GetUser() core.HandlerFunc {
 		if user == nil {
 			c.AbortWithError(
 				core.Error(
-					http.StatusBadRequest,
+					http.StatusNotFound,
 					code.AdminLoginError,
 					code.Text(code.AdminLoginError)).WithError(errors.New("user is not found")),
 			)

@@ -24,4 +24,9 @@ var zhCNText = map[int]string{
 	SocketSendError:    "Socket 消息发送失败",
 	AdminLoginError:    "用户登录异常",
 	UserInfoError:      "用户信息异常",
+	RoleDeleteError:    "删除角色异常",
+	UserDeleteError:    "删除用户异常",
+	UserResetPwdError:  "重置密码异常",
+	RoleCreateError:    "创建角色异常",
+	UserCreateError:    "创建用户异常",
 }

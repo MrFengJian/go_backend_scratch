@@ -63,7 +63,7 @@ func Login() core.HandlerFunc {
 			logging.Error("user is not found")
 			c.AbortWithError(
 				core.Error(
-					http.StatusBadRequest,
+					http.StatusNotFound,
 					code.AdminLoginError,
 					code.Text(code.AdminLoginError)).WithError(errors.New("user is not found")),
 			)

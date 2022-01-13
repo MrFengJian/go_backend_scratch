@@ -370,6 +370,9 @@ func New(logger *zap.Logger, options ...Option) (Mux, error) {
 			// region 发生 Panic 异常发送告警提醒
 			if err := recover(); err != nil {
 				stackInfo := string(debug.Stack())
+				if appConfig.AppDebug {
+					debug.PrintStack()
+				}
 				logger.Error("got panic", zap.String("panic", fmt.Sprintf("%+v", err)), zap.String("stack", stackInfo))
 				context.AbortWithError(Error(
 					http.StatusInternalServerError,

@@ -3,7 +3,7 @@ package dto
 import (
 	"backend_scratch/pkg/snow_flake"
 	"backend_scratch/pkg/timeutil"
-	"github.com/jinzhu/gorm"
+	"gorm.io/gorm"
 	"time"
 )
 

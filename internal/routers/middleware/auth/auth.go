@@ -30,6 +30,7 @@ func CheckAuth(c core.Context) (*proposal.CurrentUser, core.BusinessError) {
 			return &proposal.CurrentUser{
 				Id:       user.Id,
 				Username: user.Username,
+				Role:     user.Role,
 				Roles:    []string{user.Role},
 			}, nil
 		} else {

@@ -46,9 +46,9 @@ func AdminResetPassword() core.HandlerFunc {
 			logging.Error("failed to get user by id", zap.Error(err))
 			c.AbortWithError(
 				core.Error(
-					http.StatusNotFound,
-					code.UserInfoError,
-					code.Text(code.UserInfoError)).WithError(err),
+					http.StatusInternalServerError,
+					code.UserResetPwdError,
+					code.Text(code.UserResetPwdError)).WithError(err),
 			)
 			return
 		}
@@ -57,9 +57,9 @@ func AdminResetPassword() core.HandlerFunc {
 			logging.Error("user is not found")
 			c.AbortWithError(
 				core.Error(
-					http.StatusBadRequest,
-					code.UserInfoError,
-					code.Text(code.UserInfoError)).WithError(errors.New("user is not found")),
+					http.StatusNotFound,
+					code.UserResetPwdError,
+					code.Text(code.UserResetPwdError)).WithError(errors.New("user is not found")),
 			)
 			return
 		}
@@ -69,8 +69,8 @@ func AdminResetPassword() core.HandlerFunc {
 			c.AbortWithError(
 				core.Error(
 					http.StatusBadRequest,
-					code.UserInfoError,
-					code.Text(code.UserInfoError)).WithError(errors.New("db update error")),
+					code.UserResetPwdError,
+					code.Text(code.UserResetPwdError)).WithError(errors.New("db update error")),
 			)
 			return
 		}
@@ -114,9 +114,9 @@ func ResetSelfPassword() core.HandlerFunc {
 			logging.Error("failed to get user by id", zap.Error(err))
 			c.AbortWithError(
 				core.Error(
-					http.StatusNotFound,
-					code.UserInfoError,
-					code.Text(code.UserInfoError)).WithError(err),
+					http.StatusInternalServerError,
+					code.UserResetPwdError,
+					code.Text(code.UserResetPwdError)).WithError(err),
 			)
 			return
 		}
@@ -126,8 +126,8 @@ func ResetSelfPassword() core.HandlerFunc {
 			c.AbortWithError(
 				core.Error(
 					http.StatusBadRequest,
-					code.UserInfoError,
-					code.Text(code.UserInfoError)).WithError(errors.New("user is not found")),
+					code.UserResetPwdError,
+					code.Text(code.UserResetPwdError)).WithError(errors.New("user is not found")),
 			)
 			return
 		}
@@ -137,8 +137,8 @@ func ResetSelfPassword() core.HandlerFunc {
 			c.AbortWithError(
 				core.Error(
 					http.StatusBadRequest,
-					code.UserInfoError,
-					code.Text(code.UserInfoError)).WithError(errors.New("password mismatch")),
+					code.UserResetPwdError,
+					code.Text(code.UserResetPwdError)).WithError(errors.New("password mismatch")),
 			)
 			return
 		}
@@ -148,8 +148,8 @@ func ResetSelfPassword() core.HandlerFunc {
 			c.AbortWithError(
 				core.Error(
 					http.StatusBadRequest,
-					code.UserInfoError,
-					code.Text(code.UserInfoError)).WithError(errors.New("db update error")),
+					code.UserResetPwdError,
+					code.Text(code.UserResetPwdError)).WithError(errors.New("db update error")),
 			)
 			return
 		}

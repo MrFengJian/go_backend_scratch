@@ -23,6 +23,18 @@ definitions:
         description: 成功标记
         type: boolean
     type: object
+  roles.createRoleRequest:
+    properties:
+      name:
+        type: string
+      permissions:
+        items:
+          $ref: '#/definitions/roles.permission'
+        type: array
+    required:
+    - name
+    - permissions
+    type: object
   roles.permission:
     properties:
       method:
@@ -61,6 +73,19 @@ definitions:
     - password
     - user_id
     type: object
+  users.createUserRequest:
+    properties:
+      password:
+        type: string
+      role:
+        type: string
+      username:
+        type: string
+    required:
+    - password
+    - role
+    - username
+    type: object
   users.loginRequest:
     properties:
       password:
@@ -97,6 +122,8 @@ definitions:
   users.userInfoResponse:
     properties:
       created_at:
+        type: string
+      role:
         type: string
       roles:
         items:
@@ -148,6 +175,29 @@ paths:
       summary: 角色列表
       tags:
       - 角色
+    post:
+      consumes:
+      - application/json
+      description: 添加角色
+      parameters:
+      - description: create role request
+        in: body
+        name: role
+        required: true
+        schema:
+          $ref: '#/definitions/roles.createRoleRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/roles.roleDetailResponse'
+      security:
+      - Bearer: []
+      summary: 添加角色
+      tags:
+      - 角色
   /roles/:id/permissions:
     put:
       consumes:
@@ -180,6 +230,26 @@ paths:
       tags:
       - 用户
   /roles/{id}:
+    delete:
+      description: 删除角色
+      parameters:
+      - description: user's id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/code.Response'
+      security:
+      - Bearer: []
+      summary: 删除角色
+      tags:
+      - 用户
     get:
       description: 角色详情
       parameters:
@@ -248,7 +318,50 @@ paths:
       summary: 用户列表
       tags:
       - 用户
+    post:
+      consumes:
+      - application/json
+      description: 添加用户
+      parameters:
+      - description: create user request
+        in: body
+        name: role
+        required: true
+        schema:
+          $ref: '#/definitions/users.createUserRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/users.userResponse'
+      security:
+      - Bearer: []
+      summary: 添加用户
+      tags:
+      - 用户
   /users/{id}:
+    delete:
+      description: 删除用户
+      parameters:
+      - description: user's id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/code.Response'
+      security:
+      - Bearer: []
+      summary: 删除用户
+      tags:
+      - 用户
     get:
       description: get user by id
       parameters:

@@ -19,6 +19,10 @@ func setUpApi(r *resource) {
 			users.DELETE("logout", users_api.Logout())
 			users.GET("", users_api.ListUsers())
 			users.GET("/:id", users_api.GetUser())
+			users.POST("", users_api.CreateUser())
+			users.DELETE("/:id", users_api.DeleteUser())
+			users.PUT("/admin_reset_pwd", users_api.AdminResetPassword())
+			users.PUT("/reset_pwd", users_api.ResetSelfPassword())
 		}
 
 		// 不需要权限验证
@@ -32,6 +36,8 @@ func setUpApi(r *resource) {
 			roles.GET("", roles_api.ListRoles())
 			roles.PUT("/:id/permissions", roles_api.AddRolePerm())
 			roles.GET("/:id", roles_api.GetRole())
+			roles.DELETE("/:id", roles_api.DeleteRole())
+			roles.POST("", roles_api.CreateRole())
 		}
 
 		routesApi := v1.Group("routes", core.WrapAuthHandler(auth.CheckAuth), permission.CheckPermission())
