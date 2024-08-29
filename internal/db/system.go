@@ -5,7 +5,6 @@ import (
 	"backend_scratch/internal/db/dto"
 	"backend_scratch/pkg/logging"
 	"backend_scratch/pkg/pass"
-	"database/sql"
 	"github.com/pkg/errors"
 	"go.uber.org/zap"
 	"gorm.io/gorm"
@@ -25,7 +24,7 @@ func GetUser(c core.Context, username string) (*dto.User, error) {
 
 func ListUsers(c core.Context, page, pageSize int) (users []*dto.User, total int64, err error) {
 	users = make([]*dto.User, 0)
-	tx := db.Begin(&sql.TxOptions{ReadOnly: true}).WithContext(c.RequestContext())
+	tx := db.WithContext(c.RequestContext())
 	tx.Order("created_at DESC")
 	if pageSize >= 0 {
 		offsetValue := page * pageSize
@@ -77,7 +76,7 @@ func CreateUser(c core.Context, user *dto.User) error {
 
 func ListRoles(c core.Context, page, pageSize int) (roles []*dto.Role, total int64, err error) {
 	roles = make([]*dto.Role, 0)
-	tx := db.Begin(&sql.TxOptions{ReadOnly: true}).WithContext(c.RequestContext())
+	tx := db.WithContext(c.RequestContext())
 	tx.Order("created_at DESC")
 	if pageSize >= 0 {
 		offsetValue := page * pageSize
